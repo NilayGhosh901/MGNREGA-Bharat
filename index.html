@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="MGNREGA District Performance Dashboard">
+    <title>MGNREGA District Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="container">
+            <div class="logo-section">
+                <div class="emblem">🇮🇳</div>
+                <div class="title-section">
+                    <h1 class="main-title">MGNREGA District Dashboard</h1>
+                    <p class="subtitle">Uttar Pradesh - Rural Employment Program</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Location Banner -->
+    <div id="locationBanner" class="location-banner" style="display: none;">
+        <div class="container">
+            <div class="banner-content">
+                <span class="icon">📍</span>
+                <span class="text">Is this your district?</span>
+                <strong id="detectedDistrict" class="detected-name"></strong>
+                <div class="banner-actions">
+                    <button onclick="confirmLocation()" class="btn-yes">Yes</button>
+                    <button onclick="dismissLocation()" class="btn-no">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- District Selection -->
+        <section id="districtSelection" class="card selection-card">
+            <div class="card-icon">🏘️</div>
+            <h2 class="main-heading">Select Your District</h2>
+            <h3 class="sub-heading">Choose a district to view MGNREGA performance data</h3>
+            
+            <div class="search-box">
+                <input type="text" id="districtSearch" placeholder="Search district name..." class="search-input">
+                <span class="search-icon">🔍</span>
+            </div>
+            
+            <div id="districtList" class="district-grid"></div>
+            
+            <button onclick="detectLocation()" class="btn-location">
+                📍 Auto-Detect My Location
+            </button>
+        </section>
+
+        <!-- Dashboard View -->
+        <div id="dashboardView" style="display: none;">
+            <section class="district-header">
+                <button onclick="goBack()" class="btn-back">← Back to District List</button>
+                <h2 id="districtTitle" class="district-title"></h2>
+                <p class="update-time">Last Updated: <span id="lastUpdate"></span></p>
+            </section>
+
+            <!-- Key Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">📋</div>
+                    <div class="metric-info">
+                        <h3 class="metric-title">Job Cards</h3>
+                        <p class="metric-desc">Registered households</p>
+                        <div class="metric-value" id="jobCards">--</div>
+                        <button onclick="showHelp('jobCards')" class="help-btn">❓ What is this?</button>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">👷</div>
+                    <div class="metric-info">
+                        <h3 class="metric-title">Active Workers</h3>
+                        <p class="metric-desc">Workers employed this year</p>
+                        <div class="metric-value" id="activeWorkers">--</div>
+                        <button onclick="showHelp('workers')" class="help-btn">❓ What is this?</button>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">📅</div>
+                    <div class="metric-info">
+                        <h3 class="metric-title">Average Work Days</h3>
+                        <p class="metric-desc">Per household (Target: 100)</p>
+                        <div class="metric-value" id="avgDays">--</div>
+                        <button onclick="showHelp('days')" class="help-btn">❓ What is this?</button>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-icon">💰</div>
+                    <div class="metric-info">
+                        <h3 class="metric-title">Total Expenditure</h3>
+                        <p class="metric-desc">Wages + Materials</p>
+                        <div class="metric-value" id="totalExpenditure">--</div>
+                        <button onclick="showHelp('expenditure')" class="help-btn">❓ What is this?</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Indicator -->
+            <section class="card">
+                <h3 class="section-title">District Performance Rating</h3>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <p id="performanceText" class="performance-text"></p>
+            </section>
+
+            <!-- Demographics -->
+            <section class="card">
+                <h3 class="section-title">Worker Demographics</h3>
+                <div class="demographics-grid">
+                    <div class="demo-item">
+                        <div class="demo-icon">👩</div>
+                        <div>
+                            <div class="demo-label">Women Workers</div>
+                            <div class="demo-value" id="womenPercent">--</div>
+                        </div>
+                    </div>
+                    <div class="demo-item">
+                        <div class="demo-icon">🏘️</div>
+                        <div>
+                            <div class="demo-label">Scheduled Caste (SC)</div>
+                            <div class="demo-value" id="scPercent">--</div>
+                        </div>
+                    </div>
+                    <div class="demo-item">
+                        <div class="demo-icon">🌄</div>
+                        <div>
+                            <div class="demo-label">Scheduled Tribe (ST)</div>
+                            <div class="demo-value" id="stPercent">--</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Comparison Chart -->
+            <section class="card">
+                <h3 class="section-title">Comparison with State Average</h3>
+                <div id="comparisonChart"></div>
+            </section>
+
+            <!-- Trends Chart -->
+            <section class="card">
+                <h3 class="section-title">Performance Over Last 6 Months</h3>
+                <div id="trendsChart"></div>
+            </section>
+
+            <!-- Information Section -->
+            <section class="card info-card">
+                <h3 class="section-title">About MGNREGA</h3>
+                <div class="info-content">
+                    <div class="info-item">
+                        <span class="info-icon">✓</span>
+                        <div>
+                            <p class="info-text">Guarantees 100 days of employment per household per year</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">✓</span>
+                        <div>
+                            <p class="info-text">Unemployment allowance if work not provided within 15 days</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">✓</span>
+                        <div>
+                            <p class="info-text">Priority given to women's participation (target: 50%)</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">✓</span>
+                        <div>
+                            <p class="info-text">Wages paid directly to bank accounts through ABPS system</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Help Modal -->
+    <div id="modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p class="loading-text">Loading...</p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Data Source: MGNREGA Portal, Government of India</p>
+            <p>This is a demonstration dashboard for the 2025 MGNREGA program</p>
+            <p class="footer-note">Note: For real-time official data, please visit nrega.nic.in</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
